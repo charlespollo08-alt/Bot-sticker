@@ -42,18 +42,15 @@ async def foto_a_sticker(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Listo! ✅ Mándame otra si quieres."), 
     
 async def video_a_sticker(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("Ya la estoy haciendo video-sticker... 🎬")
-    video = update.message.video
-    file = await video.get_file()
-    data = await file.download_as_bytearray()
-    with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as f_in:
-        f_in.write(data)
-        in_path = f_in.name
-    out_path = in_path.replace(".mp4", ".webm")
-    subprocess.run(["ffmpeg", "-y", "-i", in_path, "-t", "3", "-vf", "scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2,format=yuva420p", "-c:v", "libvpx-vp9", "-b:v", "256k", "-an", out_path], check=True)
-    with open(out_path, "rb") as f:
-        await update.message.reply_sticker(sticker=f)
-    await update.message.reply_text("¡Listo! ✅ Mándame otro si quieres.")
+    await update.message.reply_text("Ya la estoy haciendo...")
+    video = await update.message.video.get_file()
+    in_path = "/tmp/in.mp4"
+    out_path = "/tmp/out.mp4"
+    await video.download_to_drive(in_path)
+    subprocess.run(["ffmpeg", "-y", "-i", in_path, "-t", "30", "-vf", "scale=512:-2", "-c:v", "libx264", "-c:a", "aac", out_path], check=True)
+    await update.message.reply_video(video=open(out_path, "rb"), caption="Listo! ✅")
+    os.remove(in_path)
+    os.remove(out_path)
 def run_flask():
     port = int(os.environ.get("PORT", 10000))
     app_flask.run(host="0.0.0.0", port=port)
