@@ -39,7 +39,7 @@ async def foto_a_sticker(update: Update, context: ContextTypes.DEFAULT_TYPE):
     fondo.save(salida, "WEBP")
     salida.seek(0)
     await update.message.reply_sticker(sticker=salida)
-    await update.message.reply_text("Listo! ✅ Mándame otra si quieres."  
+    await update.message.reply_text("Listo! ✅ Mándame otra si quieres."), 
     async def video_a_sticker(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Ya la estoy haciendo video-sticker... 🎬")
     video = update.message.video
